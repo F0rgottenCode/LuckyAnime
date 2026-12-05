@@ -9,6 +9,20 @@
 - **Пользователи и списки**: регистрация, вход/выход, личный кабинет со списками («Смотрю», «В планах», «Просмотрено», «Брошено») и комментарии к тайтлам.
 - **Панель администратора (`/admin/`)**: добавление и редактирование жанров, аниме и серий (через `EpisodeInline` прямо в карточке тайтла), превью постеров, модерация комментариев и просмотр списков пользователей.
 
+##Как запустить:
+Скачайте репозиторий и запустите виртуальную среду
+установите зависимости:
+pip install -r requirements.txt
+python manage.py makemigrations anime
+python manage.py migrate
+python manage.py seed_anime
+
+Создание учетки администратора:
+python manage.py createsuperuser
+
+Локальный запуск сайта:
+python manage.py runserver
+
 ## Технологии
 
 - Python 3.11+
@@ -37,3 +51,4 @@ lucky_anime_project/
 ├── manage.py
 ├── requirements.txt
 └── README.md
+
