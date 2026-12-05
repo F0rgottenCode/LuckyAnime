@@ -11,17 +11,22 @@
 
 ### Как запустить:
 Скачайте репозиторий и запустите виртуальную среду
-установите зависимости:
+установите зависимости(для win cmd):
+```
 pip install -r requirements.txt
 python manage.py makemigrations anime
 python manage.py migrate
 python manage.py seed_anime
-
+```
 Создание учетки администратора:
+```
 python manage.py createsuperuser
+```
 
 Локальный запуск сайта:
+```
 python manage.py runserver
+```
 
 ## Технологии
 
