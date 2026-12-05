@@ -20,7 +20,7 @@
 ## Структура проекта
 
 ```text
-yummy_anime_project/
+lucky_anime_project/
 ├── anime/
 │   ├── management/commands/
 │   │   └── seed_anime.py      # Заполнение базы демо-данными
