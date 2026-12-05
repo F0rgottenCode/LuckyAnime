@@ -1,0 +1,28 @@
+{% extends 'anime/base.html' %}
+
+{% block title %}Вход — YummyAnime{% endblock %}
+
+{% block content %}
+  <div class="auth-card">
+    <h1>Вход в аккаунт</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="form-errors">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+      {% if form.non_field_errors %}
+        <div class="form-errors" style="margin-bottom: 14px;">{{ form.non_field_errors|striptags }}</div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
+    </form>
+    <p style="margin-top: 16px; text-align:center; color: var(--text-secondary); font-size:0.9rem;">
+      Нет аккаунта? <a href="{% url 'anime:register' %}" style="color: var(--accent);">Зарегистрироваться</a>
+    </p>
+  </div>
+{% endblock %}

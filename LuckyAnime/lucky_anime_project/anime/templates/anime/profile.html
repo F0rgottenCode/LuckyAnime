@@ -1,0 +1,40 @@
+{% extends 'anime/base.html' %}
+
+{% block title %}Профиль {{ user.username }} — YummyAnime{% endblock %}
+
+{% block content %}
+  <div class="section-header">
+    <h1 class="section-title">Профиль: {{ user.username }}</h1>
+    {% if user.is_staff %}
+      <a href="{% url 'admin:index' %}" class="btn btn-secondary">Открыть панель администратора</a>
+    {% endif %}
+  </div>
+
+  <div class="genre-pills">
+    {% for code, label in list_choices %}
+      <a href="?tab={{ code }}" class="pill {% if active_tab == code %}active{% endif %}">
+        {{ label }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="anime-grid">
+    {% for item in filtered_items %}
+      <a href="{{ item.anime.get_absolute_url }}" class="anime-card">
+        <div class="card-poster">
+          {% if item.anime.display_poster %}
+            <img src="{{ item.anime.display_poster }}" alt="{{ item.anime.title }}" loading="lazy" />
+          {% endif %}
+          <span class="badge-rating">★ {{ item.anime.rating }}</span>
+          <span class="badge-episodes">{{ item.anime.episodes_count }} сер.</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">{{ item.anime.title }}</div>
+          <div class="card-meta">{{ item.get_status_display }}</div>
+        </div>
+      </a>
+    {% empty %}
+      <p style="color: var(--text-muted);">В этом списке пока пусто.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

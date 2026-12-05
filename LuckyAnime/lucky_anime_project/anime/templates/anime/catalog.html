@@ -1,0 +1,92 @@
+{% extends 'anime/base.html' %}
+
+{% block title %}Каталог аниме — YummyAnime{% endblock %}
+
+{% block content %}
+  <div class="section-header">
+    <h1 class="section-title">Каталог аниме</h1>
+  </div>
+
+  <form method="get" class="filters-bar">
+    <div class="filter-group">
+      <label for="q">Поиск</label>
+      <input id="q" type="text" name="q" value="{{ current_query }}" placeholder="Название..." class="form-input" />
+    </div>
+
+    <div class="filter-group">
+      <label for="genre">Жанр</label>
+      <select id="genre" name="genre" class="form-select">
+        <option value="">Все жанры</option>
+        {% for g in genres %}
+          <option value="{{ g.slug }}" {% if current_genre == g.slug %}selected{% endif %}>{{ g.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="status">Статус</label>
+      <select id="status" name="status" class="form-select">
+        <option value="">Любой</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if current_status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="type">Тип</label>
+      <select id="type" name="type" class="form-select">
+        <option value="">Любой</option>
+        {% for code, label in type_choices %}
+          <option value="{{ code }}" {% if current_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="sort">Сортировка</label>
+      <select id="sort" name="sort" class="form-select">
+        <option value="-updated_at" {% if current_sort == '-updated_at' %}selected{% endif %}>По обновлению</option>
+        <option value="-rating" {% if current_sort == '-rating' %}selected{% endif %}>По рейтингу</option>
+        <option value="-views_count" {% if current_sort == '-views_count' %}selected{% endif %}>По просмотрам</option>
+        <option value="-release_year" {% if current_sort == '-release_year' %}selected{% endif %}>Сначала новые</option>
+      </select>
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Применить</button>
+    </div>
+  </form>
+
+  <div class="anime-grid">
+    {% for anime in page_obj %}
+      <a href="{{ anime.get_absolute_url }}" class="anime-card">
+        <div class="card-poster">
+          {% if anime.display_poster %}
+            <img src="{{ anime.display_poster }}" alt="{{ anime.title }}" loading="lazy" />
+          {% endif %}
+          <span class="badge-rating">★ {{ anime.rating }}</span>
+          <span class="badge-episodes">{{ anime.episodes_count }} сер.</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">{{ anime.title }}</div>
+          <div class="card-meta">{{ anime.release_year }} • {{ anime.get_anime_type_display }}</div>
+        </div>
+      </a>
+    {% empty %}
+      <p style="color: var(--text-muted);">По вашему запросу ничего не найдено.</p>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <div class="pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ current_query }}&genre={{ current_genre }}&status={{ current_status }}&type={{ current_type }}&sort={{ current_sort }}" class="btn btn-secondary">← Назад</a>
+      {% endif %}
+      <span class="btn btn-ghost">Стр. {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ current_query }}&genre={{ current_genre }}&status={{ current_status }}&type={{ current_type }}&sort={{ current_sort }}" class="btn btn-secondary">Вперёд →</a>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

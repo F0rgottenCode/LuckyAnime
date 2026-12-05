@@ -1,0 +1,83 @@
+{% extends 'anime/base.html' %}
+
+{% block title %}YummyAnime — Смотреть аниме онлайн бесплатно{% endblock %}
+
+{% block content %}
+  {% with hero=featured_animes|first %}
+    {% if hero %}
+      <section class="hero-section">
+        <div class="hero-bg" style="background-image: url('{{ hero.banner_url|default:hero.display_poster }}');"></div>
+        <div class="hero-gradient"></div>
+        <div class="hero-content">
+          <span class="hero-tag">Рекомендуем</span>
+          <h1 class="hero-title">{{ hero.title }}</h1>
+          <div class="hero-meta">
+            <span>★ {{ hero.rating }}</span>
+            <span>{{ hero.release_year }}</span>
+            <span>{{ hero.get_anime_type_display }}</span>
+            <span>{{ hero.get_status_display }}</span>
+          </div>
+          <p class="hero-desc">{{ hero.description }}</p>
+          <a href="{{ hero.get_absolute_url }}" class="btn btn-primary">▶ Смотреть онлайн</a>
+        </div>
+      </section>
+    {% endif %}
+  {% endwith %}
+
+  {% if genres %}
+    <div class="genre-pills">
+      <a href="{% url 'anime:catalog' %}" class="pill active">Все жанры</a>
+      {% for genre in genres %}
+        <a href="{% url 'anime:catalog' %}?genre={{ genre.slug }}" class="pill">{{ genre.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="section-header">
+    <h2 class="section-title">Онгоинги сезона</h2>
+    <a href="{% url 'anime:catalog' %}?status=ongoing" class="section-link">Смотреть все →</a>
+  </div>
+  <div class="anime-grid">
+    {% for anime in ongoing_animes %}
+      <a href="{{ anime.get_absolute_url }}" class="anime-card">
+        <div class="card-poster">
+          {% if anime.display_poster %}
+            <img src="{{ anime.display_poster }}" alt="{{ anime.title }}" loading="lazy" />
+          {% endif %}
+          <span class="badge-rating">★ {{ anime.rating }}</span>
+          <span class="badge-episodes">{{ anime.episodes_count }} сер.</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">{{ anime.title }}</div>
+          <div class="card-meta">{{ anime.release_year }} • {{ anime.get_anime_type_display }}</div>
+        </div>
+      </a>
+    {% empty %}
+      <p style="color: var(--text-muted);">Пока нет онгоингов. Добавьте их через панель администратора.</p>
+    {% endfor %}
+  </div>
+
+  <div class="section-header">
+    <h2 class="section-title">Популярное на сайте</h2>
+    <a href="{% url 'anime:catalog' %}?sort=-rating" class="section-link">Топ рейтинга →</a>
+  </div>
+  <div class="anime-grid">
+    {% for anime in popular_animes %}
+      <a href="{{ anime.get_absolute_url }}" class="anime-card">
+        <div class="card-poster">
+          {% if anime.display_poster %}
+            <img src="{{ anime.display_poster }}" alt="{{ anime.title }}" loading="lazy" />
+          {% endif %}
+          <span class="badge-rating">★ {{ anime.rating }}</span>
+          <span class="badge-episodes">{{ anime.episodes_count }} сер.</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">{{ anime.title }}</div>
+          <div class="card-meta">{{ anime.release_year }} • {{ anime.get_status_display }}</div>
+        </div>
+      </a>
+    {% empty %}
+      <p style="color: var(--text-muted);">Каталог пуст. Запустите команду <code>python manage.py seed_anime</code>.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

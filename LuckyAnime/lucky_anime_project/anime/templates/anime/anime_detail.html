@@ -1,0 +1,147 @@
+{% extends 'anime/base.html' %}
+
+{% block title %}{{ anime.title }} — смотреть онлайн на YummyAnime{% endblock %}
+
+{% block content %}
+  <section class="detail-hero">
+    <div>
+      {% if anime.display_poster %}
+        <img src="{{ anime.display_poster }}" alt="{{ anime.title }}" class="detail-poster" />
+      {% else %}
+        <div class="detail-poster"></div>
+      {% endif %}
+    </div>
+
+    <div class="detail-info">
+      <h1>{{ anime.title }}</h1>
+      {% if anime.original_title %}
+        <div class="detail-orig">{{ anime.original_title }}</div>
+      {% endif %}
+
+      <div class="detail-specs">
+        <div><span class="spec-label">Рейтинг:</span> <strong>★ {{ anime.rating }}</strong></div>
+        <div><span class="spec-label">Статус:</span> {{ anime.get_status_display }}</div>
+        <div><span class="spec-label">Тип:</span> {{ anime.get_anime_type_display }}</div>
+        <div><span class="spec-label">Год:</span> {{ anime.release_year }}</div>
+        {% if anime.studio %}
+          <div><span class="spec-label">Студия:</span> {{ anime.studio }}</div>
+        {% endif %}
+        <div><span class="spec-label">Возраст:</span> {{ anime.age_rating }}</div>
+        <div><span class="spec-label">Просмотры:</span> {{ anime.views_count }}</div>
+      </div>
+
+      <div class="detail-genres">
+        {% for genre in anime.genres.all %}
+          <a href="{% url 'anime:catalog' %}?genre={{ genre.slug }}" class="pill">{{ genre.name }}</a>
+        {% endfor %}
+      </div>
+
+      <p class="detail-desc">{{ anime.description }}</p>
+
+      <div class="watchlist-box">
+        {% if user.is_authenticated %}
+          <form action="{% url 'anime:update_watchlist' anime.slug %}" method="post" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            {% csrf_token %}
+            {{ watchlist_form.status }}
+            <button type="submit" class="btn btn-primary">
+              {% if user_watchlist %}Обновить список{% else %}+ В список{% endif %}
+            </button>
+            {% if user_watchlist %}
+              <button type="submit" name="remove" value="1" class="btn btn-secondary">Удалить</button>
+            {% endif %}
+          </form>
+        {% else %}
+          <a href="{% url 'anime:login' %}?next={{ request.path }}" class="btn btn-secondary">Войдите, чтобы добавить в список</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="player-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        Смотреть онлайн{% if current_episode %} — Серия {{ current_episode.number }}{% if current_episode.title %}: {{ current_episode.title }}{% endif %}{% endif %}
+      </h2>
+    </div>
+
+    {% if current_episode %}
+      <div class="player-wrapper">
+        {% if current_episode.embed_code %}
+          <iframe src="{{ current_episode.embed_code }}" allowfullscreen></iframe>
+        {% elif current_episode.video_url %}
+          <video controls preload="metadata">
+            <source src="{{ current_episode.video_url }}" type="video/mp4" />
+            Ваш браузер не поддерживает воспроизведение видео.
+          </video>
+        {% else %}
+          <div style="display:flex; align-items:center; justify-content:center; height:100%; color:var(--text-muted);">
+            Для этой серии пока не указана ссылка на видео.
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="episodes-list">
+        {% for ep in episodes %}
+          <a href="?ep={{ ep.number }}" class="ep-btn {% if ep.pk == current_episode.pk %}active{% endif %}">
+            {{ ep.number }} серия
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color: var(--text-muted);">Серии ещё не добавлены. Добавьте их в панели администратора.</p>
+    {% endif %}
+  </section>
+
+  <section id="comments" class="comments-section">
+    <div class="section-header">
+      <h2 class="section-title">Комментарии ({{ comments.count }})</h2>
+    </div>
+
+    {% if user.is_authenticated %}
+      <form method="post" style="margin-bottom: 24px;">
+        {% csrf_token %}
+        <div class="form-field">{{ comment_form.text }}</div>
+        <button type="submit" name="submit_comment" class="btn btn-primary">Отправить комментарий</button>
+      </form>
+    {% else %}
+      <p style="margin-bottom: 20px; color: var(--text-secondary);">
+        <a href="{% url 'anime:login' %}?next={{ request.path }}" style="color: var(--accent);">Войдите</a> или
+        <a href="{% url 'anime:register' %}" style="color: var(--accent);">зарегистрируйтесь</a>, чтобы оставить комментарий.
+      </p>
+    {% endif %}
+
+    {% for comment in comments %}
+      <div class="comment-item">
+        <div class="comment-head">
+          <span class="comment-author">{{ comment.user.username }}</span>
+          <span class="comment-date">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        <p>{{ comment.text|linebreaksbr }}</p>
+      </div>
+    {% empty %}
+      <p style="color: var(--text-muted);">Пока нет комментариев. Будьте первым!</p>
+    {% endfor %}
+  </section>
+
+  {% if related_animes %}
+    <div class="section-header">
+      <h2 class="section-title">Похожие аниме</h2>
+    </div>
+    <div class="anime-grid">
+      {% for item in related_animes %}
+        <a href="{{ item.get_absolute_url }}" class="anime-card">
+          <div class="card-poster">
+            {% if item.display_poster %}
+              <img src="{{ item.display_poster }}" alt="{{ item.title }}" loading="lazy" />
+            {% endif %}
+            <span class="badge-rating">★ {{ item.rating }}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">{{ item.title }}</div>
+            <div class="card-meta">{{ item.release_year }} • {{ item.get_anime_type_display }}</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}
